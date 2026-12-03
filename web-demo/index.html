@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hicore Opus28 (prototype)</title>
+<meta name="description" content="Interactive demo of Hicore Opus28. Simulated Hata and Touch ’n Go. No real money.">
+<meta name="theme-color" content="#12152B">
+<meta property="og:title" content="Hicore Opus28 demo">
+<meta property="og:description" content="Spend crypto where Touch ’n Go is accepted. A simulated demo: no real money or accounts.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#F3F4FB;--surface:#fff;--line:#DDE0F0;--text:#14172E;--muted:#636A93;--brand:#8A5A00;--accent:#F2B544;--ink:#2A1D00;--ok:#18875F;--bad:#C8383C;--warn:#9A6A00;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152B;--surface:#1B1F3D;--line:#2C3160;--text:#ECEFF8;--muted:#8A90B8;--brand:#F2B544;--ok:#54D2A0;--bad:#FF6B6B;--warn:#F2B544;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152B;--surface:#1B1F3D;--line:#2C3160;--text:#ECEFF8;--muted:#8A90B8;--brand:#F2B544;--ok:#54D2A0;--bad:#FF6B6B;--warn:#F2B544;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+.phone{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+@media (min-width:560px){body{align-items:center;padding:20px 0}.phone{height:min(840px,100%);border:1px solid var(--line);border-radius:32px}}
+header{padding:16px 20px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-size:20px;font-weight:800;color:var(--brand);letter-spacing:.2px}
+.badge{font-size:12px;color:var(--muted)}
+main{flex:1;overflow-y:auto;padding:8px 20px 24px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:9px 0 8px;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--brand);font-weight:700}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:17px;margin:0 0 12px}
+.lbl{color:var(--muted);font-size:13px;margin:0 0 6px;display:block}
+.muted{color:var(--muted)}.small{font-size:12.5px;color:var(--muted)}
+.big{font-size:40px;font-weight:800;margin:0 0 16px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-variant-numeric:tabular-nums}
+.row span:first-child{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+button.btn{width:100%;min-height:50px;border-radius:12px;border:0;background:var(--accent);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input:not([type]){width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;margin-bottom:14px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:20px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.chip.sm{font-size:13px;padding:6px 11px;font-weight:500}
+.check{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);margin:2px 0 14px}
+.err{color:var(--bad);margin:0 0 12px;min-height:0}
+.pay{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;color:var(--text);font:inherit;cursor:pointer}
+.pay>div{flex:1;min-width:0}.pay .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;position:relative;padding-bottom:18px}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--line)}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:800;background:var(--bg)}
+.done .dot{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.fail .dot{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.warn .dot{background:var(--warn);border-color:var(--warn);color:var(--ink)}
+.active .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .9s linear infinite}
+.skip .dot{opacity:.4}
+.steps b{display:block}.steps .d{color:var(--muted);font-size:13.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.active .dot{animation:none}}
+.status{font-size:17px;font-weight:800;margin:0 0 14px}
+.toast{position:absolute;left:20px;right:20px;bottom:76px;background:var(--text);color:var(--bg);border-radius:10px;padding:11px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.addr{word-break:break-all;margin:8px 0 14px;user-select:all}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-bottom:12px;aspect-ratio:1/1}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam i{position:absolute;inset:18%;border:3px solid var(--accent);border-radius:16px}
+.sample{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;color:var(--text);font:inherit;cursor:pointer}
+.sample .qr{width:84px;height:84px;flex:none;background:#fff;border-radius:8px;display:grid;place-items:center;color:#14172E;font-size:11px;overflow:hidden}
+.sample .qr img{width:100%;height:100%;image-rendering:pixelated}
+.sample b{display:block}
+.inl{display:flex;gap:8px;align-items:flex-start;margin-bottom:14px}.inl input{margin-bottom:0;flex:1;min-width:0}
+.mini{flex:none;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cp{margin-left:8px;border:1px solid var(--line);background:transparent;color:var(--brand);border-radius:8px;font:inherit;font-size:12px;padding:2px 8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header><span class="brand">Hicore Opus28</span><span class="badge">Prototype: simulated Hata + Touch ’n Go</span></header>
+  <main id="screen"></main>
+  <nav id="tabs"></nav>
+  <div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</div>
+<script>
+const E12=10n**12n, ASSETS=["USDT","USDC","BTC","ETH","SOL"];
+const MID={USDT:4.2,USDC:4.2,BTC:480000,ETH:14000,SOL:600}; // simulated fixtures, not market data
+const FAUCET={USDT:"100",USDC:"100",BTC:"0.002",ETH:"0.05",SOL:"1"};
+const STATUS={QUOTED:["Waiting for confirmation","muted"],SELLING:["Selling on Hata","warn"],SOLD:["Paying merchant","warn"],PAYOUT_PENDING:["Awaiting Touch ’n Go","warn"],PAID:["Paid","ok"],FAILED:["Not completed. Your crypto is still in your Hata account","bad"],NOT_PAID:["Sold, but not paid out. Your ringgit is still in your Hata account","bad"]};
+const STEPS=["Approve sale","Sell on Hata","Pay via Touch ’n Go","Settled"];
+const TABS=[["home","Home","M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],["pay","Pay","M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"],["wallet","Hata","M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h2"],["history","History","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"]];
+const toE=(s,dp)=>{const[i,f=""]=s.split(".");return BigInt(i+f.padEnd(dp,"0"))};
+const fd=(v,dp)=>{const b=BigInt(v),a=b<0n?-b:b,s=a.toString().padStart(dp+1,"0");return(b<0n?"-":"")+s.slice(0,-dp)+"."+s.slice(-dp)};
+const myr=v=>"RM "+Number(fd(v,2)).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+const coin=v=>fd(v,8).replace(/0+$/,"").replace(/\.$/,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const bal={MYR:0n,USDT:toE("150",8),USDC:0n,BTC:toE("0.002",8),ETH:0n,SOL:0n};
+const drift=Object.fromEntries(ASSETS.map(a=>[a,1]));
+const bidE6=a=>BigInt(Math.round(MID[a]*drift[a]*0.9995*1e6));
+const rate=(px,a)=>"RM "+(Number(px)/1e6).toFixed(a==="USDT"||a==="USDC"?4:2);
+const S={screen:"home",tab:"home",asset:"USDT",amount:"",recipient:"",dip:false,quote:null,pid:null,payments:[],wAsset:"USDT",payee:null};
+let timer=null;
+setInterval(()=>{ASSETS.forEach(a=>{drift[a]=Math.min(1.01,Math.max(.99,drift[a]*(1+(Math.random()-.5)*.001)))});const t=$("#tick");if(t)t.textContent=tickText()},1500);
+const tickText=()=>`Live bid: ${S.asset} ${rate(bidE6(S.asset),S.asset)} (simulated)`;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2600)}
+function go(s){S.screen=s;if(["home","pay","wallet","history"].includes(s))S.tab=s;if(s==="scan")S.tab="pay";render()}
+const soft=()=>{if(["receipt","home","history"].includes(S.screen))render()};
+const chips=(cur,fn)=>`<div class="chips">${ASSETS.map(a=>`<button class="chip${a===cur?" on":""}" onclick="${fn}('${a}')">${a}</button>`).join("")}</div>`;
+const payRow=p=>`<button class="pay" onclick="openReceipt('${p.id}')"><div><div class="t">${myr(p.amt)} to ${esc(p.rec)}</div><div class="small" style="color:var(--${STATUS[p.status][1]})">${STATUS[p.status][0]}</div></div><span class="muted">${coin(p.crypto)} ${p.asset}</span></button>`;
+function openReceipt(id){S.pid=id;go("receipt")}
+function setAsset(a){S.asset=a;render()}
+function setW(a){S.wAsset=a;render()}
+function quick(v){S.recipient=v;render()}
+
+function render(){
+  clearInterval(timer);stopCam();
+  $("#tabs").innerHTML=TABS.map(([k,l,d])=>`<button class="${S.tab===k?"on":""}" onclick="go('${k}')" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${l}</button>`).join("");
+  const el=$("#screen");
+  if(S.screen==="home"){
+    const held=ASSETS.filter(a=>bal[a]>0n);
+    el.innerHTML=`<p class="lbl">Ringgit in your Hata account</p><p class="big">${myr(bal.MYR)}</p>
+    <div class="card"><h2>Crypto available to spend</h2>${held.length?held.map(a=>`<div class="row"><span>${a}</span><span>${coin(bal[a])} <span class="muted">(${myr(bal[a]*bidE6(a)/E12)})</span></span></div>`).join(""):'<span class="muted">Nothing yet. Add test funds in the Hata tab.</span>'}</div>
+    <button class="btn" onclick="go('pay')">Pay with crypto</button><button class="btn ghost" style="margin-top:10px" onclick="go('scan')">Scan QR</button>
+    <h2 style="margin-top:26px">Recent payments</h2>${S.payments.length?S.payments.slice(0,3).map(payRow).join(""):'<span class="muted">Your payments will appear here.</span>'}`;
+  }else if(S.screen==="pay"){
+    const P=S.payee;el.innerHTML=`${P?payeeCard(P):'<button class="btn ghost" style="margin-bottom:20px" onclick="go(\'scan\')">Scan QR to pay or send</button>'}<h2>Pay from</h2>${chips(S.asset,"setAsset")}
+    <label class="lbl" for="amt">Amount (MYR)</label><input id="amt" inputmode="decimal" placeholder="25.00" value="${esc(S.amount)}" ${P&&P.amt!==null?"readonly":""} oninput="S.amount=this.value">
+    ${P?"":`<label class="lbl" for="rec">Touch ’n Go number, account no. or merchant ID</label><div class="inl"><input id="rec" placeholder="+60123456789" value="${esc(S.recipient)}" oninput="S.recipient=this.value" onpaste="fixPaste(event)"><button class="mini" onclick="pasteInto('rec')">Paste</button></div>
+    <div class="chips"><button class="chip sm" onclick="quick('+60123456789')">Merchant (succeeds)</button><button class="chip sm" onclick="quick('FAIL0001')">Payout fails</button><button class="chip sm" onclick="quick('PEND0001')">Payout pends</button></div>`}
+    <label class="check"><input type="checkbox" ${S.dip?"checked":""} onchange="S.dip=this.checked"> Market dips 2% before the sale fills</label>
+    <p class="err" id="err"></p><button class="btn" onclick="getQuote()">Get quote</button><p class="small" id="tick" style="text-align:center;margin-top:12px">${tickText()}</p>`;
+  }else if(S.screen==="quote"){
+    const q=S.quote;
+    el.innerHTML=`<h2>Confirm payment</h2><div class="card"><div class="row"><span>${{merchant:"Merchant",person:"Recipient",bill:"Biller"}[q.kind]||"Merchant"}</span><span>${esc(q.rec)}${cpBtn(q.rec,"Payee")}</span></div>${q.ref?`<div class="row"><span>Bill ref</span><span>${esc(q.ref)}</span></div>`:""}<div class="row"><span>Amount</span><span>${myr(q.amt)}</span></div><div class="row"><span>Service fee (0.80%)</span><span>${myr(q.fee)}</span></div><div class="row"><b>Total</b><b>${myr(q.total)}</b></div><hr><div class="row"><span>You sell (up to)</span><b>${coin(q.crypto)} ${q.asset}</b></div><div class="row"><span>Minimum sale rate</span><span>${rate(q.floor,q.asset)}</span></div><p class="small">Sized at the lowest acceptable rate. If the market pays more, the difference stays in your Hata account.</p></div>
+    <p class="small" id="left" style="text-align:center;margin-bottom:12px"></p><div id="act"></div>`;
+    const tick=()=>{const s=Math.max(0,Math.ceil((q.exp-Date.now())/1000));const l=$("#left"),a=$("#act");if(!l)return;l.textContent=s?`Quote valid for ${s}s`:"Quote expired";l.style.color=s<6?"var(--bad)":"";const want=s?"pay":"new";if(a.dataset.m!==want){a.dataset.m=want;a.innerHTML=s?`<button class="btn" onclick="run()">Pay ${myr(q.total)}</button>`:`<button class="btn ghost" onclick="go('pay')">Get a new quote</button>`}};
+    tick();timer=setInterval(tick,300);
+  }else if(S.screen==="receipt"){
+    const p=S.payments.find(x=>x.id===S.pid),[lab,c]=STATUS[p.status];
+    el.innerHTML=`<p class="status" style="color:var(--${c})">${lab}</p>
+    <div class="card"><ol class="steps" style="margin-bottom:-18px">${p.steps.map((s,i)=>`<li class="${s.s}"><span class="dot">${{done:"✓",fail:"✕",warn:"!",skip:"–",wait:"",active:""}[s.s]}</span><div><b>${STEPS[i]}</b><span class="d">${s.d||"Waiting"}</span></div></li>`).join("")}</ol></div>
+    <div class="card"><div class="row"><span>Amount</span><b>${myr(p.amt)}</b></div><div class="row"><span>To</span><span>${esc(p.rec)}${cpBtn(p.rec,"Payee")}</span></div>${p.ref?`<div class="row"><span>Bill ref</span><span>${esc(p.ref)}${cpBtn(p.ref,"Bill ref")}</span></div>`:""}<div class="row"><span>Crypto used</span><span>${coin(p.crypto)} ${p.asset}</span></div><div class="row"><span>Fee</span><span>${myr(p.fee)}</span></div><div class="row"><span>Reference</span><span>${p.id}${cpBtn(p.id,"Reference")}</span></div></div>
+    <button class="btn ghost" style="margin-bottom:10px" onclick="copyReceipt()">Copy receipt</button><button class="btn" onclick="go('${S.tab}')">Done</button>`;
+  }else if(S.screen==="scan"){
+    el.innerHTML=`<h2>Scan QR</h2><div class="cam" id="cam" hidden><video id="vid" playsinline muted></video><i></i></div>
+    <button class="btn" onclick="startCam()">Open camera</button>
+    <h2 style="margin:24px 0 6px">No camera? Try a sample</h2><p class="small" style="margin:0 0 12px">Tap a code to scan it. These are demo codes in the DuitNow QR format.</p>
+    ${SAMPLES.map((x,i)=>`<button class="sample" onclick="applyQR(SAMPLES[${i}].raw)"><div class="qr">${qrImg(x.raw)}</div><div><b>${x.title}</b><span class="small">${x.sub}</span></div></button>`).join("")}
+    <label class="lbl" for="paste" style="margin-top:18px">Or paste QR text</label><div class="inl"><input id="paste" placeholder="0002010102…"><button class="mini" onclick="pasteInto('paste')">Paste</button></div><button class="btn ghost" onclick="applyQR($('#paste').value)">Read QR text</button>`;
+  }else if(S.screen==="wallet"){
+    el.innerHTML=`<h2>Hata account</h2><div class="card"><b>Linked (simulated)</b><p class="small" style="margin:8px 0 0">Your crypto and ringgit stay in your own Hata account. Hicore Opus28 never holds them. It only sends the sales and payments you approve.</p><p class="small" style="margin:8px 0 0"><b>Demo only.</b> Everything here is simulated. No real money or accounts are involved.</p></div>
+    <button class="btn ghost" onclick="faucet()">Add test funds</button><p class="small" style="margin-top:8px">Adds 100 USDT, 100 USDC, 0.002 BTC, 0.05 ETH and 1 SOL to the simulated Hata account.</p>
+    <button class="btn ghost" style="margin-top:22px" onclick="resetDemo()">Reset demo</button><p style="text-align:center;margin-top:18px"><a href="download.html" style="color:var(--brand)">Get the Android app</a></p>`;
+  }else{
+    el.innerHTML=`<h2>History</h2>${S.payments.length?S.payments.map(payRow).join(""):'<span class="muted">No payments yet. Make one from the Pay tab.</span>'}`;
+  }
+}
+function copyAddr(){copyText(`hicore-${S.wAsset.toLowerCase()}-7f3a9c21d4e8`,"Address")}
+const cpBtn=(v,w)=>`<button class="cp" data-c="${esc(v)}" data-w="${w}" onclick="copyText(this.dataset.c,this.dataset.w)" aria-label="Copy ${w}">Copy</button>`;
+const NOPASTE="Paste is blocked here. Press and hold the field, then choose Paste.";
+async function copyText(t,what){
+  what=what||"Text";
+  try{await navigator.clipboard.writeText(t);toast(what+" copied");return}catch{}
+  try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:absolute;left:-9999px";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();toast(ok?what+" copied":"Copy is blocked here. Press and hold the text to copy.")}
+  catch{toast("Copy is blocked here. Press and hold the text to copy.")}
+}
+// Account numbers are often pasted with spaces or dashes: strip them when what remains is digits.
+function cleanPayee(t){t=t.trim();const d=t.replace(/[\s-]/g,"");return /^\+?\d{4,40}$/.test(d)?d:t}
+function fixPaste(e){const t=((e.clipboardData||window.clipboardData).getData("text")||"").trim();if(t.startsWith("000201")){e.preventDefault();applyQR(t);return}const c=cleanPayee(t);if(c!==t){e.preventDefault();e.target.value=c;S.recipient=c}}
+async function pasteInto(id){
+  let t="";
+  try{t=((await navigator.clipboard.readText())||"").trim()}catch{toast(NOPASTE);$("#"+id).focus();return}
+  if(!t){toast("Clipboard is empty");return}
+  if(id==="rec"){if(t.startsWith("000201")){applyQR(t);return}t=cleanPayee(t);S.recipient=t}
+  $("#"+id).value=t;toast("Pasted");
+}
+function copyReceipt(){const p=S.payments.find(x=>x.id===S.pid);if(!p)return;copyText(["Hicore Opus28 receipt","Status: "+STATUS[p.status][0],"Amount: "+myr(p.amt),"To: "+p.rec,p.ref&&"Bill ref: "+p.ref,"Crypto used: "+coin(p.crypto)+" "+p.asset,"Fee: "+myr(p.fee),"Reference: "+p.id].filter(Boolean).join("\n"),"Receipt")}
+function faucet(){for(const[a,v]of Object.entries(FAUCET))bal[a]+=toE(v,8);toast("Test funds added");}
+function resetDemo(){Object.assign(bal,{MYR:0n,USDT:toE("150",8),USDC:0n,BTC:toE("0.002",8),ETH:0n,SOL:0n});S.payments=[];S.payee=null;S.amount="";S.recipient="";toast("Demo reset");go("home")}
+
+const tlv=(id,v)=>id+String(v.length).padStart(2,"0")+v;
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function emv({init="11",mcc,amount,name,city,ref}){const b=tlv("00","01")+tlv("01",init)+tlv("26",tlv("00","DEMO.DUITNOW")+tlv("01","0123456789"))+tlv("52",mcc)+tlv("53","458")+(amount?tlv("54",amount):"")+tlv("58","MY")+tlv("59",name)+tlv("60",city)+(ref?tlv("62",tlv("01",ref)):"")+"6304";return b+crc16(b)}
+const SAMPLES=[
+ {title:"Kopi Kita (merchant)",sub:"DuitNow QR, you enter the amount",raw:emv({mcc:"5814",name:"Kopi Kita Sdn Bhd",city:"Kuala Lumpur"})},
+ {title:"Sinar Elektrik (bill)",sub:"Bill QR, RM 87.40 fixed",raw:emv({init:"12",mcc:"4900",amount:"87.40",name:"Sinar Elektrik",city:"Petaling Jaya",ref:"INV-2026-0482"})},
+ {title:"Aisyah Rahman (person)",sub:"DuitNow QR, send money",raw:emv({mcc:"0000",name:"Aisyah Rahman",city:"Kuantan"})},
+];
+const qrImg=t=>{try{if(typeof qrcode!=="function")return"QR";const q=qrcode(0,"M");q.addData(t);q.make();return`<img alt="" src="${q.createDataURL(4,2)}">`}catch{return"QR"}};
+function parseTLV(s){const o={};let i=0;while(i<s.length){if(i+4>s.length)return null;const id=s.slice(i,i+2),ln=s.slice(i+2,i+4);if(!/^\d\d$/.test(id)||!/^\d\d$/.test(ln))return null;const n=+ln;if(i+4+n>s.length)return null;o[id]=s.slice(i+4,i+4+n);i+=4+n}return o}
+function parseQR(raw){
+  const t=String(raw).trim();
+  if(!t.startsWith("000201")||t.slice(-8,-4)!=="6304")throw new Error("This isn’t a DuitNow or bill QR.");
+  if(crc16(t.slice(0,-4))!==t.slice(-4).toUpperCase())throw new Error("This QR looks damaged or altered. Don’t pay it.");
+  const f=parseTLV(t);if(!f||!f["59"])throw new Error("This QR is missing payee details.");
+  if(f["53"]!=="458")throw new Error("Only MYR QR codes are supported.");
+  let amt=null;if(f["54"]){if(!/^\d{1,6}(\.\d{1,2})?$/.test(f["54"]))throw new Error("The QR amount isn’t valid.");amt=toE(f["54"],2)}
+  const a=f["62"]?parseTLV(f["62"]):null,ref=(a&&(a["01"]||a["05"]))||"";
+  const kind=ref&&amt!==null?"bill":(!f["52"]||f["52"]==="0000")?"person":"merchant";
+  return{kind,name:f["59"],city:f["60"]||"",amt,ref};
+}
+function applyQR(raw){try{const p=parseQR(raw);S.payee=p;S.amount=p.amt!==null?fd(p.amt,2):"";S.recipient="";toast("QR read: "+p.name);go("pay")}catch(e){toast(e.message)}}
+const payeeCard=p=>`<div class="card"><span class="lbl">${{merchant:"Pay merchant",person:"Send money",bill:"Pay bill"}[p.kind]}</span><b>${esc(p.name)}</b><div class="small">${esc([p.city,p.ref&&"Ref "+p.ref,p.amt!==null&&"Fixed amount"].filter(Boolean).join(", "))}</div><button class="chip sm" style="margin-top:10px" onclick="S.payee=null;S.amount='';render()">Change payee</button></div>`;
+let stream=null,scanT=null;
+function stopCam(){clearInterval(scanT);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function startCam(){
+  if(!("BarcodeDetector" in window)||!navigator.mediaDevices){toast("Camera scanning isn’t available in this browser. Try a sample.");return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    const v=$("#vid");v.srcObject=stream;await v.play();$("#cam").hidden=false;
+    const det=new BarcodeDetector({formats:["qr_code"]});
+    scanT=setInterval(async()=>{try{const r=await det.detect(v);if(r.length){const raw=r[0].rawValue;stopCam();applyQR(raw)}}catch{}},300);
+  }catch{stopCam();toast("Camera is blocked here. Try a sample.")}
+}
+function getQuote(){
+  const P=S.payee,s=S.amount.trim(),rec=P?P.name:S.recipient.trim();let e="",amt=null;
+  if(/^\d{1,6}(\.\d{1,2})?$/.test(s))amt=toE(s,2);
+  if(amt===null)e="Enter an amount like 25.00.";
+  else if(amt<100n||amt>50000n)e="Amounts must be between RM 1.00 and RM 500.00.";
+  else if(!P&&!/^(\+?60\d{8,10}|[A-Za-z0-9_-]{4,40})$/.test(rec))e="Enter a Touch ’n Go phone number or merchant ID.";
+  if(e){$("#err").textContent=e;return}
+  const fee=(amt*80n+9999n)/10000n,total=amt+fee,floor=bidE6(S.asset)*9960n/10000n; // same sizing maths as server.js
+  const crypto=((total+1n)*E12+floor-1n)/floor;
+  S.quote={asset:S.asset,amt,fee,total,floor,crypto,rec,kind:P&&P.kind,ref:P&&P.ref,exp:Date.now()+20000};go("quote");
+}
+const set=(p,i,s,d)=>{p.steps[i]={s,d}};
+async function run(){
+  const q=S.quote;
+  if(bal[q.asset]<q.crypto){toast(`Not enough ${q.asset}. Add test funds in the Hata tab.`);return}
+  const p={id:Math.random().toString(36).slice(2,10),status:"SELLING",asset:q.asset,crypto:q.crypto,amt:q.amt,fee:q.fee,rec:q.rec,ref:q.ref,steps:STEPS.map(()=>({s:"wait",d:""}))};
+  S.payments.unshift(p);S.pid=p.id;S.payee=null;S.amount="";bal[q.asset]-=q.crypto;
+  set(p,0,"done","Sell order approved for your Hata account");set(p,1,"active","Selling at the minimum rate or better…");go("receipt");
+  await sleep(1200);
+  const req=q.amt+q.fee;
+  let px=BigInt(Math.round(MID[q.asset]*drift[q.asset]*0.9995*0.9997*1e6));
+  if(S.dip)px=q.floor*98n/100n;
+  if(px<q.floor){ // Hata IOC order rejected: nothing sold
+    bal[q.asset]+=q.crypto;p.status="FAILED";
+    set(p,0,"done","Sell order approved for your Hata account");set(p,1,"fail",`Market fell to ${rate(px,q.asset)}, below your ${rate(q.floor,q.asset)} floor. Nothing was sold.`);set(p,2,"skip","Not attempted");set(p,3,"fail","No money moved");soft();return;
+  }
+  const proceeds=q.crypto*px/E12;bal.MYR+=proceeds-req;p.status="SOLD";
+  set(p,1,"done",`Filled at ${rate(px,q.asset)}, received ${myr(proceeds)}`);set(p,2,"active","Sending payout…");soft();
+  await sleep(1300);
+  const surplus=proceeds-req;
+  if(q.rec.startsWith("FAIL")){
+    bal.MYR+=req;p.status="NOT_PAID";set(p,2,"fail","Touch ’n Go rejected the recipient");set(p,3,"warn",`${myr(req)} stays in your Hata account`);soft();return;
+  }
+  if(q.rec.startsWith("PEND")){
+    p.status="PAYOUT_PENDING";set(p,2,"active","Waiting for Touch ’n Go to confirm…");soft();
+    await sleep(3200);set(p,2,"done","Webhook received: payout confirmed");
+  }else set(p,2,"done",`${myr(q.amt)} sent to ${q.rec}${q.kind?" via DuitNow QR":""}`);
+  p.status="PAID";set(p,3,"done",`Surplus ${myr(surplus)} stays in your Hata account`);soft();
+}
+render();
+</script>
+</body>
+</html>

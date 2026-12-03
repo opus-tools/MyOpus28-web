@@ -1,0 +1,14 @@
+{
+  "name": "hicore-opus28-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hicore Opus28 payments microservice: crypto -> Hata -> Touch 'n Go (JIT micro-liquidity loop)",
+  "main": "server.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "PROVIDER_MODE=mock NODE_ENV=development node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {}
+}

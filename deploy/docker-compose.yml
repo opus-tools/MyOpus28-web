@@ -1,0 +1,32 @@
+# One small VM (for example an Oracle Cloud Always Free instance) running the API behind automatic HTTPS.
+#   1. Point a DNS name at the VM's public IP (see the Go-Live guide for free options).
+#   2. cp .env.example .env  and fill it in.   3. docker compose up -d --build
+services:
+  api:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/hicore.db
+      TRUST_PROXY: "1"
+    volumes:
+      - hicore-data:/data        # SQLite lives here: back this volume up
+    expose:
+      - "8080"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+volumes:
+  hicore-data:
+  caddy-data:

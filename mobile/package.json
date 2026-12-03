@@ -1,0 +1,14 @@
+{
+  "name": "hicore-opus28",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "start": "expo start",
+    "android": "expo start --android",
+    "web": "expo start --web",
+    "build:web": "expo export --platform web && node scripts/postexport.js",
+    "serve:web": "npx serve dist -s"
+  }
+}

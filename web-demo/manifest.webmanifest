@@ -1,0 +1,15 @@
+{
+  "name": "Hicore Opus28 demo",
+  "short_name": "Hicore",
+  "description": "Spend crypto where Touch \u2019n Go is accepted. Simulated demo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12152B",
+  "theme_color": "#12152B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
